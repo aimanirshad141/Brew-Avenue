@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brew Avenue | Contact Inbox</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #2C1810;
+    color: #FFF8F0;
+    padding: 30px;
+}
+
+h1 {
+    text-align: center;
+    color: #D4A574;
+}
+
+.subtitle {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.message-card {
+    background: #FFF8F0;
+    color: #2C1810;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.message-card h3 {
+    color: #8B4513;
+    margin-top: 0;
+}
+
+.message-card p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.date {
+    color: #777;
+    font-size: 13px;
+}
+
+button {
+    background: #D4A574;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #E8D5C4;
+}
+
+#messages {
+    margin-top: 20px;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    background: #3C2415;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>☕ Brew Avenue Contact Inbox</h1>
+<p class="subtitle">Customer Messages Dashboard</p>
+
+<button onclick="loadMessages()">Refresh Messages</button>
+
+<div id="messages">
+    <p>Loading messages...</p>
+</div>
+
+</div>
+
+<script>
+async function loadMessages() {
+    const box = document.getElementById("messages");
+
+    try {
+        const response = await fetch("http://127.0.0.1:5000/api/contacts");
+        const data = await response.json();
+
+        if (!data.length) {
+            box.innerHTML = '<div class="empty">No contact messages received yet ☕</div>';
+            return;
+        }
+
+        box.innerHTML = data.map(item => `
+            <div class="message-card">
+                <h3>${escapeHTML(item.name)}</h3>
+                <p><b>Email:</b> ${escapeHTML(item.email)}</p>
+                <p><b>Subject:</b> ${escapeHTML(item.subject || "No subject")}</p>
+                <p><b>Message:</b><br>${escapeHTML(item.message)}</p>
+                <p class="date"><b>Received:</b> ${escapeHTML(item.created_at || "")}</p>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        box.innerHTML = '<div class="empty">Could not connect to backend. Please start the server.</div>';
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
+
+loadMessages();
+</script>
+
+</body>
+</html>

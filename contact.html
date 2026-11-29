@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | Brew Avenue</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #2C1810;
+            color: #FFF8F0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .contact-container {
+            width: 100%;
+            max-width: 650px;
+            background: #FFF8F0;
+            color: #3C2415;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            text-align: center;
+            color: #8B4513;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6F4E37;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #D4A574;
+            border-radius: 8px;
+            background: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #8B4513;
+            box-shadow: 0 0 5px #D4A574;
+        }
+
+        textarea {
+            height: 150px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #6F4E37;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #3C2415;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #6F4E37;
+            text-decoration: none;
+        }
+
+        @media (max-width: 500px) {
+            .contact-container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contact-container">
+
+        <div class="logo">☕ Brew Avenue</div>
+
+        <h1>Contact Us</h1>
+
+        <p class="subtitle">
+            We'd love to hear from you!
+        </p>
+
+        <form id="contactForm">
+
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" name="name"
+                       placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                       placeholder="Enter your email address" required>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject"
+                       placeholder="Enter message subject" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" name="message"
+                          placeholder="Write your message here..." required></textarea>
+            </div>
+
+            <button type="submit" id="sendBtn">
+                Send Message
+            </button>
+
+            <p id="status"></p>
+
+        </form>
+
+        <a href="index.html" class="back-link">
+            ← Back to Brew Avenue
+        </a>
+
+    </div>
+
+    <script>
+        const contactForm = document.getElementById("contactForm");
+        const statusMessage = document.getElementById("status");
+        const sendBtn = document.getElementById("sendBtn");
+
+        contactForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const subject = document.getElementById("subject").value.trim();
+            const message = document.getElementById("message").value.trim();
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = "Sending...";
+            statusMessage.textContent = "";
+
+            try {
+
+                const response = await fetch("http://127.0.0.1:5000/api/contact", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        subject: subject,
+                        message: message
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+
+                    statusMessage.textContent =
+                        "Thank you! Your message has been sent successfully ☕";
+
+                    statusMessage.style.color = "green";
+
+                    contactForm.reset();
+
+                } else {
+
+                    statusMessage.textContent =
+                        result.error || "Message could not be sent.";
+
+                    statusMessage.style.color = "red";
+                }
+
+            } catch (error) {
+
+                statusMessage.textContent =
+                    "Backend connection failed. Please try again.";
+
+                statusMessage.style.color = "red";
+            }
+
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send Message";
+
+        });
+    </script>
+
+</body>
+</html>

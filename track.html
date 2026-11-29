@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order | Brew Avenue</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #FFF8F0;
+            color: #2C1810;
+        }
+
+        header {
+            background: #2C1810;
+            color: #FFF8F0;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 32px;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #D4A574;
+        }
+
+        .tracking-box {
+            max-width: 600px;
+            margin: 60px auto;
+            background: white;
+            padding: 40px 25px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(44,24,16,0.10);
+            text-align: center;
+        }
+
+        .coffee-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .tracking-box h2 {
+            margin-bottom: 12px;
+        }
+
+        .tracking-box p {
+            color: #6F4E37;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #D4A574;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2C1810;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #6F4E37;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #FFF8F0;
+            display: none;
+        }
+
+        #result h3 {
+            margin-bottom: 12px;
+        }
+
+        .status {
+            font-size: 20px;
+            font-weight: bold;
+            color: #8B4513;
+            margin: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6F4E37;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Brew Avenue</h1>
+    <p>A little sip of happiness ☕</p>
+</header>
+
+<div class="tracking-box">
+
+    <div class="coffee-icon">☕</div>
+
+    <h2>Track Your Order</h2>
+
+    <p>Enter your Order ID to discover your coffee's journey.</p>
+
+    <input type="text" id="orderId" placeholder="Enter Order ID (e.g. BA12345)">
+
+    <button onclick="trackOrder()">Track My Order</button>
+
+    <div id="result"></div>
+
+</div>
+
+<footer>
+    Freshly brewed with love 🤎 | Brew Avenue
+</footer>
+
+<script>
+async function trackOrder() {
+
+    const orderId = document.getElementById('orderId').value.trim();
+    const result = document.getElementById('result');
+
+    if (!orderId) {
+        result.style.display = 'block';
+        result.innerHTML = 'Please enter your Order ID.';
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:5000/track/${encodeURIComponent(orderId)}`
+        );
+
+        const data = await response.json();
+
+        result.style.display = 'block';
+
+        if (!response.ok) {
+            result.innerHTML = `
+                <h3>Order Not Found</h3>
+                <p>Please check your Order ID and try again.</p>
+            `;
+            return;
+        }
+
+        result.innerHTML = `
+            <h3>Order Found ☕</h3>
+            <p><strong>Order ID:</strong> ${data.orderNumber}</p>
+            <p><strong>Total:</strong> Rs. ${data.total}</p>
+            <div class="status">${data.status}</div>
+            <p>Your coffee is on its journey. Thank you for choosing Brew Avenue 🤎</p>
+        `;
+
+    } catch (error) {
+        result.style.display = 'block';
+        result.innerHTML = `
+            <h3>Connection Error</h3>
+            <p>Please make sure our server is running.</p>
+        `;
+    }
+}
+</script>
+
+</body>
+</html>

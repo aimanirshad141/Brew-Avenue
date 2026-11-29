@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brew Avenue Booking Admin</title>
+<style>
+body {
+    margin: 0;
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    background: #FFF8F0;
+    color: #3C2415;
+}
+header {
+    background: #2C1810;
+    color: #FFF8F0;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+}
+.dashboard {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+.card, .booking {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #ddd;
+}
+.card {
+    flex: 1;
+    min-width: 180px;
+}
+.card h3, .booking h3 {
+    color: #8B4513;
+}
+.card p {
+    font-size: 25px;
+    font-weight: bold;
+}
+.booking {
+    margin-top: 20px;
+}
+button, select {
+    background: #6F4E37;
+    color: white;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+select option {
+    background: white;
+    color: #3C2415;
+}
+button:hover {
+    background: #3C2415;
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>☕ Brew Avenue</h1>
+    <p>Seating Booking Management</p>
+</header>
+<div class="dashboard">
+    <div class="card">
+        <h3>Total Bookings</h3>
+        <p id="totalBookings">0</p>
+    </div>
+<div class="card">
+    <h3>Pending Bookings</h3>
+    <p id="pendingBookings">0</p>
+</div>
+</div>
+
+Refresh Bookings
+
+<div id="bookingList"></div>
+<script>
+async function loadBookings() {
+    try {
+        const response = await fetch('http://127.0.0.1:5000/bookings');
+        const bookings = await response.json();
+        document.getElementById('totalBookings').textContent = bookings.length;
+        let pending = 0;
+        let html = '';
+        bookings.forEach(booking => {
+            if (booking.status === 'Pending') {
+                pending++;
+            }
+            html += `
+                <div class="booking">
+                    <h3>Booking ID: ${booking.bookingId}</h3>
+                    <p><strong>Name:</strong> ${booking.name}</p>
+                    <p><strong>Phone:</strong> ${booking.phone}</p>
+                    <p><strong>Date:</strong> ${booking.date}</p>
+                    <p><strong>Time:</strong> ${booking.time}</p>
+                    <p><strong>Guests:</strong> ${booking.guests}</p>
+                    <p><strong>Seating:</strong> ${booking.seating}</p>
+                    <p><strong>Status:</strong> ${booking.status}</p>
+                    <select onchange="updateBookingStatus(${booking.id}, this.value)">
+                        <option value="Pending" ${booking.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                        <option value="Confirmed" ${booking.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                        <option value="Cancelled" ${booking.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                    </select>
+                </div>
+            `;
+        });
+        document.getElementById('pendingBookings').textContent = pending;
+        document.getElementById('bookingList').innerHTML = html || '<p>No bookings found.</p>';
+    } catch (error) {
+        document.getElementById('bookingList').innerHTML =
+            '<p>Unable to load bookings. Please run Flask server.</p>';
+    }
+}
+async function updateBookingStatus(bookingId, status) {
+    try {
+        const response = await fetch(`http://127.0.0.1:5000/update_booking_status/${bookingId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: status })
+        });
+        if (response.ok) {
+            alert('Booking status updated successfully! ☕');
+            loadBookings();
+        } else {
+            alert('Booking status update failed!');
+        }
+    } catch (error) {
+        alert('Backend connection failed!');
+    }
+}
+loadBookings();
+</script>
+</body>
+</html>

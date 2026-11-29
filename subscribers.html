@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brew Avenue - Subscribers</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #2C1810;
+    color: #FFF8F0;
+    padding: 40px 20px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.header h1 {
+    color: #D4A574;
+    margin-bottom: 10px;
+}
+
+.header p {
+    color: #E8D5C4;
+}
+
+.stats {
+    background: #3C2415;
+    border: 1px solid #8B4513;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.stats h2 {
+    font-size: 40px;
+    color: #D4A574;
+}
+
+.table-box {
+    background: #FFF8F0;
+    color: #2C1810;
+    border-radius: 12px;
+    padding: 20px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    border-bottom: 1px solid #E8D5C4;
+    text-align: left;
+}
+
+th {
+    background: #3C2415;
+    color: #FFF8F0;
+}
+
+.status {
+    background: #e5f5e7;
+    color: #26733a;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+button {
+    background: #D4A574;
+    color: #2C1810;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #FFF8F0;
+}
+
+#message {
+    padding: 20px;
+    text-align: center;
+}
+
+.back {
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>☕ Brew Avenue Subscribers</h1>
+        <p>Manage our Coffee Club members</p>
+    </div>
+
+    <div class="stats">
+        <p>Total Subscribers</p>
+        <h2 id="totalSubscribers">0</h2>
+    </div>
+
+    <button onclick="loadSubscribers()">↻ Refresh Subscribers</button>
+
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Email Address</th>
+                    <th>Subscribed At</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="subscriberTable">
+            </tbody>
+        </table>
+
+        <div id="message"></div>
+    </div>
+
+    <button class="back" onclick="window.location.href='index.html'">
+        ← Back to Brew Avenue
+    </button>
+
+</div>
+
+<script>
+
+async function loadSubscribers() {
+
+    const table = document.getElementById("subscriberTable");
+    const message = document.getElementById("message");
+
+    table.innerHTML = "";
+    message.innerHTML = "Loading subscribers...";
+
+    try {
+
+        const response = await fetch("http://127.0.0.1:5000/api/subscribers");
+
+        const subscribers = await response.json();
+
+        document.getElementById("totalSubscribers").textContent =
+            subscribers.length;
+
+        message.innerHTML = "";
+
+        if (subscribers.length === 0) {
+            message.innerHTML = "No subscribers found.";
+            return;
+        }
+
+        subscribers.forEach((subscriber, index) => {
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${subscriber.email}</td>
+                <td>${subscriber.subscribed_at || "N/A"}</td>
+                <td><span class="status">Subscribed</span></td>
+            `;
+
+            table.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        document.getElementById("totalSubscribers").textContent = "0";
+
+        message.innerHTML =
+            "Backend is not connected. Please start app.py first.";
+
+    }
+
+}
+
+loadSubscribers();
+
+</script>
+
+</body>
+</html>
